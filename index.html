@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bail Bond Payment Plan Calculator | Bright Bail Bonds</title>
+<meta name="description" content="Free bail bond payment plan calculator: see the premium on a California bail amount, then split it into a down payment and monthly payments.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Bail Bond Payment Plan Calculator", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "provider": [{"@type": "LocalBusiness", "name": "Bright Bail Bonds", "url": "https://www.brightbailbonds.com/", "telephone": "+18886690295", "address": "224 W Graham Ave, Lake Elsinore, CA 92530"}]}</script>
+<style>
+  :root{--ink:#1b2430;--muted:#5b6675;--line:#e3e7ec;--bg:#f6f7f9;--card:#fff;--accent:#c2410c;--accent-ink:#fff}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  header{background:var(--accent);color:var(--accent-ink);padding:28px 20px 72px}
+  header .wrap,main .wrap,footer .wrap{max-width:720px;margin:0 auto}
+  header h1{margin:0 0 6px;font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.2}
+  header p{margin:0;opacity:.92}
+  main{padding:0 20px;margin-top:-52px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 6px 24px rgba(20,30,50,.06)}
+  label{display:block;font-weight:600;margin:0 0 6px}
+  .hint{color:var(--muted);font-size:.88rem;margin:4px 0 0}
+  .money{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .money span{padding:0 12px;color:var(--muted);font-size:1.2rem}
+  .money input{border:0;outline:0;font-size:1.4rem;padding:12px 12px 12px 0;width:100%;font-family:inherit;color:var(--ink)}
+  .money:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+  .field{margin-bottom:20px}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+  .opt input{margin-top:4px}
+  .opt b{display:block}
+  .opt small{color:var(--muted)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .result{margin-top:8px;border-top:1px solid var(--line);padding-top:20px}
+  .big{font-size:clamp(2rem,7vw,2.8rem);font-weight:700;letter-spacing:-.02em;margin:0}
+  .sub{color:var(--muted);margin:2px 0 14px}
+  .lines{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+  .lines li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:6px 0}
+  .lines li span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
+  .cta{display:grid;gap:12px;margin-top:20px}.office{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.office .lbl{width:100%;font-size:.85rem;color:var(--muted);margin-bottom:-4px}
+  .btn{display:inline-block;text-decoration:none;border-radius:10px;padding:12px 18px;font-weight:600}
+  .btn.primary{background:var(--accent);color:var(--accent-ink)}
+  .btn.ghost{border:1px solid var(--line);color:var(--ink);background:#fff}
+  .note{font-size:.85rem;color:var(--muted);margin-top:18px}
+  section.info{margin-top:24px}
+  section.info h2{font-size:1.15rem;margin:0 0 8px}
+  section.info p,section.info li{color:#2d3846}
+  footer{padding:28px 20px 40px;color:var(--muted);font-size:.88rem}
+  footer a{color:inherit}
+  @media (max-width:520px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Bail Bond Payment Plan Calculator</h1>
+    <p>Work out the premium, a down payment and monthly payments for a California bail bond.</p>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="card">
+      <div class="field">
+        <label for="bail">Bail amount set by the court</label>
+        <div class="money"><span>$</span><input id="bail" inputmode="decimal" autocomplete="off" value="20000" aria-describedby="bailhint"></div>
+        <p class="hint" id="bailhint">Enter the full bail amount, e.g. 25000.</p>
+      </div>
+      <div class="field" id="rateField"></div>
+      <div class="row" id="planFields" hidden>
+        <div class="field">
+          <label for="down">Down payment: <span id="downOut"></span></label>
+          <input type="range" id="down" min="10" max="100" step="5" value="30">
+        </div>
+        <div class="field">
+          <label for="months">Pay the rest over: <span id="monthsOut"></span></label>
+          <input type="range" id="months" min="1" max="12" step="1" value="6">
+        </div>
+      </div>
+      <div class="result" aria-live="polite">
+        <p class="sub" id="resLabel">Estimated bail bond premium</p>
+        <p class="big" id="premium">$0</p>
+        <ul class="lines" id="lines"></ul>
+      </div>
+      <div class="cta">
+        <div class="office"><a class="btn primary" href="tel:+18886690295">Call (888) 669-0295 (24/7)</a><a class="btn ghost" href="https://www.brightbailbonds.com/">Visit Bright Bail Bonds</a></div>
+      </div>
+      <p class="note">Estimate only. Payment plans need approval; the exact premium and terms are confirmed when you call.</p>
+    </div>
+    <section class="info">
+      <h2>Paying for a bail bond over time</h2>
+<p>Many families cannot pay the whole premium at once. A payment plan splits it into a down payment today and monthly payments after release. Plans depend on the case and the co-signer, and need approval.</p>
+<p>In California the premium itself comes from the surety's filed rates, usually 10%, or 8% for clients who qualify.</p>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    Free calculator by Bright Bail Bonds.<br>
+    <a href="https://www.brightbailbonds.com/">Bright Bail Bonds</a> · 224 W Graham Ave, Lake Elsinore, CA 92530 · <a href="tel:+18886690295">(888) 669-0295</a><br>
+    Open source (MIT). Estimates only; not legal advice.
+  </div>
+</footer>
+<script>
+const CFG = {"rates": [{"label": "Standard rate (10%)", "rate": 0.1, "help": "The rate most people pay."}, {"label": "Qualified rate (8%)", "rate": 0.08, "help": "For clients who qualify. Ask the office."}], "minPremium": 0, "plan": true, "resultLabel": "Estimated premium"};
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:n%1?2:0});
+function parseAmt(v){ const n = parseFloat(String(v).replace(/[^0-9.]/g,'')); return isFinite(n)&&n>0?n:0; }
+
+// rate options
+const rf = $('rateField');
+if (CFG.rates.length > 1){
+  rf.innerHTML = '<label>Which rate applies?</label><div class="opts">' + CFG.rates.map((r,i)=>
+    `<label class="opt"><input type="radio" name="rate" value="${i}" ${i===0?'checked':''}><span><b>${r.label}</b><small>${r.help}</small></span></label>`).join('') + '</div>';
+} else {
+  rf.innerHTML = `<label>Premium rate</label><p class="hint" style="margin:0">${CFG.rates[0].help}</p>`;
+}
+if (CFG.plan) $('planFields').hidden = false;
+
+function calc(){
+  const bail = parseAmt($('bail').value);
+  const sel = document.querySelector('input[name=rate]:checked');
+  const r = CFG.rates[sel?+sel.value:0];
+  let premium = bail * r.rate;
+  let minApplied = false;
+  if (CFG.minPremium && bail > 0 && premium < CFG.minPremium){ premium = CFG.minPremium; minApplied = true; }
+  $('premium').textContent = fmt(premium);
+  $('resLabel').textContent = CFG.resultLabel;
+  const lines = [
+    ['Bail amount', fmt(bail)],
+    [`Premium (${(r.rate*100).toFixed(0)}%${minApplied?', minimum applies':''})`, fmt(premium)],
+  ];
+  if (CFG.plan){
+    const dp = +$('down').value/100, m = +$('months').value;
+    $('downOut').textContent = Math.round(dp*100)+'%';
+    $('monthsOut').textContent = m + (m===1?' month':' months');
+    const downAmt = premium*dp, rest = premium-downAmt;
+    lines.push(['Down payment today', fmt(downAmt)]);
+    lines.push([`Then ${m} monthly payment${m===1?'':'s'} of`, rest>0?fmt(rest/m):fmt(0)]);
+  }
+  lines.push(['Court gets the full bail', 'Posted by the bondsman']);
+  $('lines').innerHTML = lines.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('');
+}
+document.addEventListener('input', calc);
+calc();
+</script>
+</body>
+</html>
